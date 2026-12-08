@@ -73,12 +73,20 @@ def generate_launch_description():
             description="prefix used in the yaml controllers files",
         )
     )
+    declared_arguments.append(
+        DeclareLaunchArgument(
+            "include_ur",
+            default_value="true",
+            description="Whether to include the UR controllers in the controller manager launch.",
+        )
+    )
 
     # Initialize Arguments
     sim_ignition = LaunchConfiguration("sim_ignition")
     use_mock_hardware = LaunchConfiguration("use_mock_hardware")
     tf_prefix = LaunchConfiguration("tf_prefix")
     ns = LaunchConfiguration("ns")
+    include_ur = LaunchConfiguration("include_ur")
 
     # Each controller manager node will need a slightly different robot description to ensure that the
     # manager only loads hardware resources for _exactly_ what it needs at construction time. This is
@@ -106,6 +114,9 @@ def generate_launch_description():
             "ns:=",
             ns,
             " ",
+            "include_ur:=",
+            include_ur,
+            " ",
         ]
     )
     robot_description = {"robot_description": ParameterValue(value=robot_description_content, value_type=str)}
@@ -124,10 +135,19 @@ def generate_launch_description():
     controllers_common = GetControllersFile("controllers_common.yaml")
     # controllers for the warthog
     controllers_w200 = GetControllersFile("controllers_w200.yaml")
-    # controllers for the ur
-    controllers_ur = GetControllersFile("controllers_ur.yaml")
-    # controllers for the gripper
-    controllers_hande = GetControllersFile("controllers_hande.yaml")
+
+    parameters = [robot_description, 
+                  ParameterFile(controllers_common, allow_substs=True),
+                  ParameterFile(controllers_w200, allow_substs=True),]
+
+    if include_ur.perform({}) == "true":
+        # controllers for the ur
+        controllers_ur = GetControllersFile("controllers_ur.yaml")
+        parameters.append(ParameterFile(controllers_ur, allow_substs=True))
+
+        # controllers for the gripper
+        controllers_hande = GetControllersFile("controllers_hande.yaml")
+        parameters.append(ParameterFile(controllers_hande, allow_substs=True))
 
     # Declare nodes
     nodes = []
@@ -136,13 +156,7 @@ def generate_launch_description():
     control_node = Node(
         package="controller_manager",
         executable="ros2_control_node",
-        parameters=[
-            robot_description,
-            ParameterFile(controllers_common, allow_substs=True),
-            ParameterFile(controllers_w200, allow_substs=True),
-            ParameterFile(controllers_ur, allow_substs=True),
-            ParameterFile(controllers_hande, allow_substs=True),
-        ],
+        parameters=parameters,
         output="both",
     )
     nodes.append(control_node)
