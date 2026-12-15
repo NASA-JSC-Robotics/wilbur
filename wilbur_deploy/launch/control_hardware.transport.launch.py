@@ -111,7 +111,7 @@ def generate_launch_description():
     
     launch_file_teleop_base = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
-            [PathJoinSubstitution([pkg_clearpath_control,
+            [PathJoinSubstitution([pkg_wilbur_deploy,
                                    'launch',
                                    'teleop_base.launch.py'])
             ]
