@@ -34,6 +34,7 @@ from wilbur_deploy.pig_warnings import (
     pig_mockhardware,
     pig_gazebo,
 )
+from launch.substitution import Substitution
 from launch_ros.substitutions import FindPackageShare
 from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.actions import Node
