@@ -54,8 +54,6 @@ def generate_launch_description():
     pkg_valence_bms_driver = FindPackageShare('valence_bms_driver')
 
     # Declare launch files
-    launch_file_platform = PathJoinSubstitution([
-        pkg_clearpath_common, 'launch', 'platform.launch.py'])
     launch_file_proton = PathJoinSubstitution([
         FindPackageShare(pkg_wilbur_deploy), 'launch', 'warthog', 'proton.launch.py'])
     launch_file_diagnostics = PathJoinSubstitution([
@@ -149,12 +147,12 @@ def generate_launch_description():
                     'sensors/imu_0/data'
                 )
                 ,
-                (
-                    '/tf'
-                    ,
-                    'tf'
-                )
-                ,
+                # (
+                #     '/tf'
+                #     ,
+                #     'tf'
+                # )
+                # ,
             ]
         ,
         parameters=
@@ -177,6 +175,12 @@ def generate_launch_description():
                     '/diagnostics'
                     ,
                     'diagnostics'
+                )
+                ,
+                (
+                    'platform/cmd_vel'
+                    ,
+                    '/velocity_controller/cmd_vel'
                 )
                 ,
             ]
